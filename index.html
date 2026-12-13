@@ -64,7 +64,7 @@
       transform: scale(0.98);
     }
 
-    /* [เพิ่มใหม่] สไตล์สำหรับฟอร์มเพิ่มรายการยืม */
+    /* ฟอร์มเพิ่มรายการยืม */
     .borrow-form {
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -285,7 +285,7 @@
       <button class="btn-refresh" onclick="loadBorrowData()">รีเฟรชข้อมูล</button>
     </div>
 
-    <!-- [เพิ่มใหม่] ฟอร์มกรอกข้อมูลการยืม -->
+    <!-- ฟอร์มกรอกข้อมูลการยืม -->
     <form id="borrowForm" class="borrow-form" onsubmit="handleAddBorrow(event)" novalidate>
       <div class="form-row">
         <div class="form-group">
@@ -306,7 +306,7 @@
 
     <!-- แผงแสดง Error บนหน้าจอ -->
     <div id="errorPanel" class="error-panel" role="alert">
-      <span class="error-title">เกิดข้อผิดพลาดในการดึงข้อมูล:</span>
+      <span class="error-title">เกิดข้อผิดพลาด:</span>
       <span id="errorMessage"></span>
     </div>
 
@@ -333,9 +333,9 @@
   </div>
 
   <script>
-    // ตั้งค่าการเชื่อมต่อ Supabase (ตัดช่องว่างส่วนเกินออกอัตโนมัติ)
-    const SUPABASE_REST_URL = "https://supabase.co".trim();
-    const SUPABASE_KEY = "sb_publishable_L1-6GdTit80Xt7BB2DDOGg_O_jNFn1-".trim();
+    // ตั้งค่าการเชื่อมต่อ Supabase ให้ถูกต้องครบถ้วน
+    const SUPABASE_REST_URL = "https://supabase.co";
+    const SUPABASE_KEY = "sb_publishable_L1-6GdTit80Xt7BB2DDOGg_O_jNFn1-";
     const TABLE_NAME = "borrow";
 
     const errorPanel = document.getElementById("errorPanel");
@@ -344,7 +344,6 @@
     const tableContainer = document.getElementById("tableContainer");
     const tableBody = document.getElementById("tableBody");
 
-    // [เพิ่มใหม่] ตัวแปรอ้างอิง Element ของฟอร์ม
     const itemInput = document.getElementById("itemInput");
     const borrowerInput = document.getElementById("borrowerInput");
     const itemError = document.getElementById("itemError");
@@ -394,7 +393,7 @@
       return span;
     }
 
-    // [เพิ่มใหม่] ซ่อนข้อความเตือนใต้ช่องทันทีเมื่อผู้ใช้เริ่มพิมพ์แก้ไข
+    // ซ่อนข้อความเตือนใต้ช่องทันทีเมื่อผู้ใช้เริ่มพิมพ์แก้ไข
     itemInput.addEventListener("input", () => {
       if (itemInput.value.trim() !== "") {
         itemInput.classList.remove("input-error");
@@ -403,3 +402,7 @@
     });
 
     borrowerInput.addEventListener("input", () => {
+      if (borrowerInput.value.trim() !== "") {
+        borrowerInput.classList.remove("input-error");
+        borrowerError.classList.remove("show");
+      }
