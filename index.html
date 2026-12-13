@@ -74,13 +74,11 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
   <div id="errorPanel" class="error-panel" role="alert">
     <strong>เกิดข้อผิดพลาด:</strong> <span id="errorMessage"></span>
   </div>
-
   <div class="card">
     <div class="tabs">
       <button type="button" id="tabBtnForm" class="tab-btn active" onclick="switchTab('form')">เพิ่ม / แก้ไขรายการ</button>
       <button type="button" id="tabBtnSearch" class="tab-btn" onclick="switchTab('search')">ค้นหารายการ</button>
     </div>
-
     <div id="tabForm" class="tab-content active">
       <div class="card-header"><h1 id="formTitle">เพิ่มรายการยืมอุปกรณ์</h1></div>
       <form id="borrowForm" class="form-grid" onsubmit="handleFormSubmit(event)" novalidate>
@@ -100,7 +98,6 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
         </div>
       </form>
     </div>
-
     <div id="tabSearch" class="tab-content">
       <div class="card-header"><h2>ค้นหารายการยืม-คืน</h2></div>
       <div class="search-grid">
@@ -131,7 +128,6 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
       <div class="query-box" id="queryDisplay">คำสั่งที่ส่ง: -</div>
     </div>
   </div>
-
   <div class="card">
     <div class="card-header">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -141,7 +137,6 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
       <button type="button" class="btn-refresh" onclick="loadBorrowData()">รีเฟรช</button>
     </div>
     <div id="statusMessage" class="status-text">กำลังโหลดข้อมูล...</div>
-    
     <div id="tableContainer" class="table-wrapper" style="display:none">
       <table>
         <thead>
@@ -157,19 +152,17 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
         <tbody id="tableBody"></tbody>
       </table>
     </div>
-
     <div id="cardsContainer" class="cards-list"></div>
   </div>
 </div>
-
 <script>
-const URL_BASE = ["https://", "zlaonvtleywzwabwmxmm", ".supabase.co/rest/v1/"].join("");
+const URL_BASE = "https://" + "zlaonvtleywzwabwmxmm" + ".supabase.co/rest/v1/";
 const API_KEY = "sb_publishable_ipGnV-GFoc5AkloDTPQ0Mw_aI9Nn8bs";
 const TBL = "borrow";
 const HEADERS = { "apikey": API_KEY, "Authorization": "Bearer " + API_KEY, "Content-Type": "application/json" };
 
 let editingId = null;
-let allRows = [];
+let allRows = new Array();
 let searchTimer = null;
 
 const errPanel = document.getElementById("errorPanel");
@@ -180,7 +173,6 @@ const tblBody = document.getElementById("tableBody");
 const cardsBox = document.getElementById("cardsContainer");
 const resultCount = document.getElementById("resultCount");
 const queryDisplay = document.getElementById("queryDisplay");
-
 const formTitle = document.getElementById("formTitle");
 const itemIn = document.getElementById("itemInput");
 const borIn = document.getElementById("borrowerInput");
