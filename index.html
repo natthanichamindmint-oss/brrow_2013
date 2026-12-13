@@ -112,3 +112,134 @@ th{background:var(--bg-soft);font-weight:600;color:var(--navy-header);white-spac
     </div>
     <div id="tabForm" class="tab-content active">
       <div class="card-header"><h1 id="formTitle">เพิ่มรายการยืมอุปกรณ์</h1></div>
+    if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
+    if (editingId === id) cancelEdit();
+    await loadBorrowData();
+  } catch (err) {
+    showError("อัปเดตสถานะไม่สำเร็จ: " + err.message);
+  }
+}
+
+async function deleteRow(id) {
+  if (!confirm("ต้องการลบรายการ ID " + id + " ใช่หรือไม่?")) return;
+  hideError();
+  try {
+    const res = await fetch(URL_BASE + TBL + "?id=eq." + id, { method: "DELETE", headers: HEADERS });
+    if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
+    if (editingId === id) cancelEdit();
+    await loadBorrowData();
+  } catch (err) {
+    showError("ลบข้อมูลไม่สำเร็จ: " + err.message);
+  }
+}
+
+async function loadBorrowData() {
+  hideError();
+  statusMsg.textContent = "กำลังโหลดข้อมูล...";
+  statusMsg.style.display = "block";
+  tblBox.style.display = "none";
+  cardsBox.classList.remove("active");
+  tblBody.innerHTML = "";
+  cardsBox.innerHTML = "";
+
+  const params = new Array("select=id,item,borrower,status,created_at", "order=id.desc");
+  const kw = searchKeyword.value.trim();
+  const st = searchStatus.value;
+  const dFrom = searchDateFrom.value;
+  const dTo = searchDateTo.value;
+
+  if (kw) {
+    const encodedKw = encodeURIComponent("*" + kw + "*");
+    params.push("or=(item.ilike." + encodedKw + ",borrower.ilike." + encodedKw + ")");
+  }
+  if (st) {
+    params.push("status=eq." + encodeURIComponent(st));
+  }
+  if (dFrom) {
+    params.push("created_at=gte." + encodeURIComponent(dFrom + "T00:00:00+07:00"));
+  }
+  if (dTo) {
+    params.push("created_at=lte." + encodeURIComponent(dTo + "T23:59:59+07:00"));
+  }
+
+  const queryString = TBL + "?" + params.join("&");
+  queryDisplay.textContent = "คำสั่งที่ส่ง: GET /rest/v1/" + decodeURIComponent(queryString);
+
+  try {
+    const res = await fetch(URL_BASE + queryString, { headers: HEADERS });
+    if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
+    const data = await res.json();
+    allRows = Array.isArray(data) ? data : new Array();
+    resultCount.textContent = "พบ " + allRows.length + " รายการ";
+
+    if (allRows.length === 0) {
+      statusMsg.textContent = (kw || st || dFrom || dTo) ? "ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา" : "ยังไม่มีข้อมูลในตาราง borrow";
+      return;
+    }
+
+    allRows.forEach(function(r) {
+      const isReturned = (r.status || "").includes("คืน");
+      const badgeClass = isReturned ? "badge-returned" : "badge-borrowed";
+      const dateStr = fmtDate(r.created_at);
+
+      const tr = document.createElement("tr");
+      const tdId = document.createElement("td"); tdId.className = "col-id"; tdId.textContent = r.id || "-";
+      const tdItem = document.createElement("td"); appendHighlighted(tdItem, r.item, kw);
+      const tdBor = document.createElement("td"); appendHighlighted(tdBor, r.borrower, kw);
+      const tdSt = document.createElement("td");
+      const spSt = document.createElement("span"); spSt.className = "badge " + badgeClass; spSt.textContent = r.status || "-";
+      tdSt.appendChild(spSt);
+      const tdDate = document.createElement("td"); tdDate.className = "col-date"; tdDate.textContent = dateStr;
+      const tdAct = document.createElement("td");
+      const actDiv = document.createElement("div"); actDiv.className = "actions";
+      const bRet = makeBtn("คืนแล้ว", "btn-return", function() { markReturned(r.id); });
+      if (isReturned) bRet.disabled = true;
+      actDiv.appendChild(makeBtn("แก้ไข", "btn-edit", function() { startEdit(r.id); }));
+      actDiv.appendChild(bRet);
+      actDiv.appendChild(makeBtn("ลบ", "btn-del", function() { deleteRow(r.id); }));
+      tdAct.appendChild(actDiv);
+      tr.append(tdId, tdItem, tdBor, tdSt, tdDate, tdAct);
+      tblBody.appendChild(tr);
+
+      const card = document.createElement("div"); card.className = "item-card";
+      const cTop = document.createElement("div"); cTop.className = "item-card-top";
+      const cTitle = document.createElement("div"); cTitle.className = "item-card-title";
+      cTitle.textContent = "#" + (r.id || "-") + " ";
+      appendHighlighted(cTitle, r.item, kw);
+      const cBadge = document.createElement("span"); cBadge.className = "badge " + badgeClass; cBadge.textContent = r.status || "-";
+      cTop.append(cTitle, cBadge);
+
+      const cMeta = document.createElement("div"); cMeta.className = "item-card-meta";
+      const mBor = document.createElement("div");
+      const bLbl = document.createElement("strong"); bLbl.textContent = "ผู้ยืม: ";
+      mBor.appendChild(bLbl);
+      appendHighlighted(mBor, r.borrower, kw);
+      const mDate = document.createElement("div");
+      const dLbl = document.createElement("strong"); dLbl.textContent = "วันที่ยืม: ";
+      mDate.append(dLbl, document.createTextNode(dateStr));
+      cMeta.append(mBor, mDate);
+
+      const cAct = document.createElement("div"); cAct.className = "item-card-actions";
+      const cbRet = makeBtn("คืนแล้ว", "btn-return", function() { markReturned(r.id); });
+      if (isReturned) cbRet.disabled = true;
+      cAct.appendChild(makeBtn("แก้ไข", "btn-edit", function() { startEdit(r.id); }));
+      cAct.appendChild(cbRet);
+      cAct.appendChild(makeBtn("ลบ", "btn-del", function() { deleteRow(r.id); }));
+
+      card.append(cTop, cMeta, cAct);
+      cardsBox.appendChild(card);
+    });
+
+    statusMsg.style.display = "none";
+    tblBox.style.display = "block";
+    cardsBox.classList.add("active");
+  } catch (err) {
+    statusMsg.style.display = "none";
+    showError(err.message);
+  }
+}
+
+loadBorrowData();
+</script>
+</body>
+</html>
