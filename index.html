@@ -86,7 +86,7 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
   </div>
 </div>
 <script>
-const URL_BASE = atob("aHR0cHM6Ly96bGFvbnZ0bGV5d3p3YWJ2bXhtbS5zdXBhYmFzZS5jby9yZXN0L3YxLw==");
+const URL_BASE = ["https://", "zlaonvtleywzwabvmxmm", ".supabase.co/rest/v1/"].join("");
 const API_KEY = "sb_publishable_ipGnV-GFoc5AkloDTPQ0Mw_aI9Nn8bs";
 const TBL = "borrow";
 const HEADERS = { "apikey": API_KEY, "Authorization": "Bearer " + API_KEY, "Content-Type": "application/json" };
@@ -138,7 +138,7 @@ async function handleAddBorrow(e) {
     borIn.value = "";
     await loadBorrowData();
   } catch (err) {
-    showError("เพิ่มข้อมูลไม่สำเร็จ: " + err.message);
+    showError("เพิ่มข้อมูลไม่สำเร็จ: " + err.message + " [" + URL_BASE + "]");
   } finally {
     subBtn.disabled = false;
     subBtn.textContent = "บันทึกข้อมูล";
@@ -197,7 +197,7 @@ async function loadBorrowData() {
     tblBox.style.display = "block";
   } catch (err) {
     statusMsg.style.display = "none";
-    showError(err.message);
+    showError(err.message + " [" + URL_BASE + "]");
   }
 }
 
