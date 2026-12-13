@@ -12,13 +12,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backgrou
 .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;gap:8px;flex-wrap:wrap}
 h1,h2{font-size:1.2rem;color:#0f172a}
 .btn-refresh{background:#2563eb;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-size:.9rem;font-weight:500;cursor:pointer;min-height:44px}
-/* แท็บเมนู */
 .tabs{display:flex;gap:8px;border-bottom:2px solid #e2e8f0;margin-bottom:16px;padding-bottom:8px}
 .tab-btn{background:#f8fafc;color:#475569;border:1px solid #cbd5e1;padding:10px 18px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px;flex:1;max-width:220px}
 .tab-btn.active{background:#0d9488;color:#fff;border-color:#0d9488}
 .tab-content{display:none}
 .tab-content.active{display:block}
-/* ฟอร์มและช่องค้นหา */
 .form-grid{display:flex;flex-direction:column;gap:12px}
 .search-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .form-group{display:flex;flex-direction:column}
@@ -33,15 +31,12 @@ h1,h2{font-size:1.2rem;color:#0f172a}
 .btn-cancel{background:#64748b;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;display:none;min-height:44px}
 .btn-cancel.show{display:inline-block}
 .btn-clear{background:#e2e8f0;color:#334155;border:none;padding:10px 18px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px}
-/* กล่องแสดง Query และจำนวนที่พบ */
 .query-box{margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;font-size:.82rem;color:#334155;word-break:break-all;font-family:monospace}
 .result-count{font-size:.9rem;font-weight:600;color:#0f172a;background:#e0f2fe;padding:4px 10px;border-radius:6px}
 mark{background:#fde047;color:#0f172a;padding:0 2px;border-radius:2px}
-/* กล่อง Error และสถานะ */
 .error-panel{display:none;background:#fef2f2;border:1px solid #f87171;border-left:5px solid #dc2626;color:#991b1b;padding:12px 16px;border-radius:8px;font-size:.9rem;word-break:break-word}
 .error-panel.show{display:block}
 .status-text{text-align:center;padding:24px;color:#64748b}
-/* ตารางบนจอใหญ่ */
 .table-wrapper{width:100%}
 table{width:100%;border-collapse:collapse;text-align:left;font-size:.92rem}
 th,td{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
@@ -57,7 +52,6 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
 .btn-return{background:#f59e0b}
 .btn-return:disabled{background:#cbd5e1;cursor:default}
 .btn-del{background:#ef4444}
-/* การ์ดสำหรับจอแคบกว่า 700px (Split View / iPad แนวตั้ง / มือถือ) */
 .cards-list{display:none;flex-direction:column;gap:12px;width:100%}
 .item-card{border:1px solid #cbd5e1;border-radius:10px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;width:100%}
 .item-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -81,14 +75,12 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
     <strong>เกิดข้อผิดพลาด:</strong> <span id="errorMessage"></span>
   </div>
 
-  <!-- กล่องควบคุมหลัก (มี 2 แท็บ) -->
   <div class="card">
     <div class="tabs">
       <button type="button" id="tabBtnForm" class="tab-btn active" onclick="switchTab('form')">เพิ่ม / แก้ไขรายการ</button>
       <button type="button" id="tabBtnSearch" class="tab-btn" onclick="switchTab('search')">ค้นหารายการ</button>
     </div>
 
-    <!-- แท็บที่ 1: ฟอร์มเพิ่ม/แก้ไข -->
     <div id="tabForm" class="tab-content active">
       <div class="card-header"><h1 id="formTitle">เพิ่มรายการยืมอุปกรณ์</h1></div>
       <form id="borrowForm" class="form-grid" onsubmit="handleFormSubmit(event)" novalidate>
@@ -109,7 +101,6 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
       </form>
     </div>
 
-    <!-- แท็บที่ 2: ค้นหารายการ -->
     <div id="tabSearch" class="tab-content">
       <div class="card-header"><h2>ค้นหารายการยืม-คืน</h2></div>
       <div class="search-grid">
@@ -141,7 +132,6 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
     </div>
   </div>
 
-  <!-- กล่องแสดงผลรายการ -->
   <div class="card">
     <div class="card-header">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -152,7 +142,6 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
     </div>
     <div id="statusMessage" class="status-text">กำลังโหลดข้อมูล...</div>
     
-    <!-- ตารางสำหรับจอ >= 700px -->
     <div id="tableContainer" class="table-wrapper" style="display:none">
       <table>
         <thead>
@@ -169,7 +158,6 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
       </table>
     </div>
 
-    <!-- การ์ดสำหรับจอ < 700px -->
     <div id="cardsContainer" class="cards-list"></div>
   </div>
 </div>
@@ -187,3 +175,12 @@ let searchTimer = null;
 const errPanel = document.getElementById("errorPanel");
 const errMsg = document.getElementById("errorMessage");
 const statusMsg = document.getElementById("statusMessage");
+const tblBox = document.getElementById("tableContainer");
+const tblBody = document.getElementById("tableBody");
+const cardsBox = document.getElementById("cardsContainer");
+const resultCount = document.getElementById("resultCount");
+const queryDisplay = document.getElementById("queryDisplay");
+
+const formTitle = document.getElementById("formTitle");
+const itemIn = document.getElementById("itemInput");
+const borIn = document.getElementById("borrowerInput");
