@@ -16,7 +16,6 @@ h1,h2{font-size:1.2rem;color:#0f172a}
 .form-group{display:flex;flex-direction:column}
 .form-group label{font-size:.9rem;font-weight:600;color:#334155;margin-bottom:4px}
 .form-group input{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:.95rem;width:100%}
-.form-group input:focus{outline:none;border-color:#0d9488}
 .form-group input.input-error{border-color:#dc2626;background:#fef2f2}
 .field-error{color:#dc2626;font-size:.85rem;margin-top:4px;display:none}
 .field-error.show{display:block}
@@ -47,12 +46,8 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
   <div id="errorPanel" class="error-panel" role="alert">
     <strong>เกิดข้อผิดพลาด:</strong> <span id="errorMessage"></span>
   </div>
-
-  <!-- กล่องที่ 1: ฟอร์มเพิ่มรายการ -->
   <div class="card">
-    <div class="card-header">
-      <h1>เพิ่มรายการยืมอุปกรณ์</h1>
-    </div>
+    <div class="card-header"><h1>เพิ่มรายการยืมอุปกรณ์</h1></div>
     <form id="borrowForm" class="form-grid" onsubmit="handleAddBorrow(event)" novalidate>
       <div class="form-group">
         <label for="itemInput">ของที่ยืม (Item)</label>
@@ -67,8 +62,6 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
       <button type="submit" id="submitBtn" class="btn-submit">บันทึกข้อมูล</button>
     </form>
   </div>
-
-  <!-- กล่องที่ 2: ตารางแสดงรายการ -->
   <div class="card">
     <div class="card-header">
       <h2>รายการยืม-คืนทั้งหมด</h2>
@@ -92,17 +85,12 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
     </div>
   </div>
 </div>
-
 <script>
 const REF = "mutdyaqymshdlhhucwhz";
 const URL_BASE = "https://" + REF + ".supabase.co/rest/v1/";
 const API_KEY = "sb_publishable_L1-6GdTit80Xt7BB2DDOGg_O_jNFn1-";
 const TBL = "borrow";
-const HEADERS = {
-  "apikey": API_KEY,
-  "Authorization": "Bearer " + API_KEY,
-  "Content-Type": "application/json"
-};
+const HEADERS = { "apikey": API_KEY, "Authorization": "Bearer " + API_KEY, "Content-Type": "application/json" };
 
 const errPanel = document.getElementById("errorPanel");
 const errMsg = document.getElementById("errorMessage");
@@ -115,16 +103,8 @@ const itemErr = document.getElementById("itemError");
 const borErr = document.getElementById("borrowerError");
 const subBtn = document.getElementById("submitBtn");
 
-function showError(m) {
-  errMsg.textContent = m;
-  errPanel.classList.add("show");
-}
-
-function hideError() {
-  errPanel.classList.remove("show");
-  errMsg.textContent = "";
-}
-
+function showError(m) { errMsg.textContent = m; errPanel.classList.add("show"); }
+function hideError() { errPanel.classList.remove("show"); errMsg.textContent = ""; }
 function fmtDate(d) {
   if (!d) return "-";
   const dt = new Date(d);
@@ -139,18 +119,15 @@ async function handleAddBorrow(e) {
   const iv = itemIn.value.trim();
   const bv = borIn.value.trim();
   let ok = true;
-
   if (!iv) { itemIn.classList.add("input-error"); itemErr.classList.add("show"); ok = false; }
   else { itemIn.classList.remove("input-error"); itemErr.classList.remove("show"); }
-
   if (!bv) { borIn.classList.add("input-error"); borErr.classList.add("show"); ok = false; }
   else { borIn.classList.remove("input-error"); borErr.classList.remove("show"); }
-
   if (!ok) return;
+
   hideError();
   subBtn.disabled = true;
   subBtn.textContent = "กำลังบันทึก...";
-
   try {
     const res = await fetch(URL_BASE + TBL, {
       method: "POST",
@@ -180,7 +157,7 @@ async function markReturned(id) {
     if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
     await loadBorrowData();
   } catch (err) {
-    showError("อัปเดตสถานะไม่สำเร็จ (ตรวจสอบสิทธิ์ UPDATE Policy ใน Supabase): " + err.message);
+    showError("อัปเดตสถานะไม่สำเร็จ: " + err.message);
   }
 }
 
@@ -188,14 +165,11 @@ async function deleteRow(id) {
   if (!confirm("ต้องการลบรายการ ID " + id + " ใช่หรือไม่?")) return;
   hideError();
   try {
-    const res = await fetch(URL_BASE + TBL + "?id=eq." + id, {
-      method: "DELETE",
-      headers: HEADERS
-    });
+    const res = await fetch(URL_BASE + TBL + "?id=eq." + id, { method: "DELETE", headers: HEADERS });
     if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
     await loadBorrowData();
   } catch (err) {
-    showError("ลบข้อมูลไม่สำเร็จ (ตรวจสอบสิทธิ์ DELETE Policy ใน Supabase): " + err.message);
+    showError("ลบข้อมูลไม่สำเร็จ: " + err.message);
   }
 }
 
@@ -205,39 +179,21 @@ async function loadBorrowData() {
   statusMsg.style.display = "block";
   tblBox.style.display = "none";
   tblBody.innerHTML = "";
-
   try {
-    const res = await fetch(URL_BASE + TBL + "?select=id,item,borrower,status,created_at&order=id.desc", {
-      headers: HEADERS
-    });
+    const res = await fetch(URL_BASE + TBL + "?select=id,item,borrower,status,created_at&order=id.desc", { headers: HEADERS });
     if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
     const data = await res.json();
     if (!Array.isArray(data) || data.length === 0) {
       statusMsg.textContent = "ยังไม่มีข้อมูลในตาราง borrow";
       return;
     }
-
     data.forEach(r => {
       const tr = document.createElement("tr");
       const isReturned = (r.status || "").includes("คืน");
       const badgeClass = isReturned ? "badge-returned" : "badge-borrowed";
-
-      tr.innerHTML = `
-        <td class="col-id">${r.id ?? "-"}</td>
-        <td>${r.item ?? "-"}</td>
-        <td>${r.borrower ?? "-"}</td>
-        <td><span class="badge ${badgeClass}">${r.status ?? "-"}</span></td>
-        <td class="col-date">${fmtDate(r.created_at)}</td>
-        <td>
-          <div class="actions">
-            <button type="button" class="btn-act btn-return" ${isReturned ? "disabled" : ""} onclick="markReturned(${r.id})">คืนแล้ว</button>
-            <button type="button" class="btn-act btn-del" onclick="deleteRow(${r.id})">ลบ</button>
-          </div>
-        </td>
-      `;
+      tr.innerHTML = `<td class="col-id">${r.id ?? "-"}</td><td>${r.item ?? "-"}</td><td>${r.borrower ?? "-"}</td><td><span class="badge ${badgeClass}">${r.status ?? "-"}</span></td><td class="col-date">${fmtDate(r.created_at)}</td><td><div class="actions"><button type="button" class="btn-act btn-return" ${isReturned ? "disabled" : ""} onclick="markReturned(${r.id})">คืนแล้ว</button><button type="button" class="btn-act btn-del" onclick="deleteRow(${r.id})">ลบ</button></div></td>`;
       tblBody.appendChild(tr);
     });
-
     statusMsg.style.display = "none";
     tblBox.style.display = "block";
   } catch (err) {
@@ -246,3 +202,7 @@ async function loadBorrowData() {
   }
 }
 
+loadBorrowData();
+</script>
+</body>
+</html>
