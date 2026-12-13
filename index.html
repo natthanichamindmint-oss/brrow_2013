@@ -33,7 +33,7 @@
     }
 
     .container {
-      max-width: 1024px; /* เหมาะสมกับหน้าจอ iPad ทั้งแนวตั้ง (768px) และแนวนอน (1024px) */
+      max-width: 1024px;
       margin: 0 auto;
     }
 
@@ -101,14 +101,14 @@
       white-space: pre-wrap;
     }
 
-    /* ครอบตารางเพื่อป้องกันการล้นจอ iPad */
+    /* ครอบตาราง */
     .table-card {
       background: var(--card-bg);
       border-radius: 8px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
       border: 1px solid var(--border-color);
       width: 100%;
-      overflow-x: auto; /* เลื่อนแนวนอนได้เฉพาะในกรอบตารางหากจอแคบมาก */
+      overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
 
@@ -116,7 +116,7 @@
       width: 100%;
       border-collapse: collapse;
       text-align: left;
-      table-layout: fixed; /* บังคับสัดส่วนคอลัมน์ไม่ให้ดันตารางทะลุจอ */
+      table-layout: fixed;
     }
 
     th, td {
@@ -144,7 +144,6 @@
       background-color: #f8fafc;
     }
 
-    /* กำหนดสัดส่วนคอลัมน์ให้พอดีกับ iPad (รวม 100%) */
     .col-id { width: 10%; }
     .col-item { width: 32%; }
     .col-borrower { width: 24%; }
@@ -178,7 +177,6 @@
       color: var(--text-muted);
     }
 
-    /* ปรับแต่งเพิ่มเติมสำหรับ iPad แนวตั้ง (768px) */
     @media (max-width: 768px) {
       th, td {
         padding: 10px 8px;
@@ -229,7 +227,6 @@
   </div>
 
   <script>
-    // ตัดช่องว่างที่อาจติดมากับ URL ออกเพื่อความถูกต้อง
     const BASE_URL = 'https://mutdyagymshdlhhucwhz.supabase.co/rest/v1/';
     const API_KEY = 'sb_publishable_L1-6GdTit80Xt7BB2DDOGg_O_jNFn1-';
     const TABLE_NAME = 'borrow';
@@ -243,7 +240,93 @@
     function showError(summary, details = '') {
       errorSummary.textContent = summary;
       if (details) {
-        errorDetails.textContent = typeof details === 'object' 
-          ? JSON.stringify(details, null, 2) 
+        errorDetails.textContent = typeof details === 'object'
+          ? JSON.stringify(details, null, 2)
           : String(details);
-        errorDetails.style.display = '
+        errorDetails.style.display = 'block';
+      } else {
+        errorDetails.style.display = 'none';
+      }
+      errorPanel.style.display = 'block';
+    }
+
+    function hideError() {
+      errorPanel.style.display = 'none';
+    }
+
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return '-';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return '-';
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return escapeHtml(dateString);
+      return date.toLocaleString('th-TH', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    async function fetchBorrowData() {
+      hideError();
+      refreshBtn.disabled = true;
+      tableBody.innerHTML = '<tr><td colspan="5" class="status-message">กำลังโหลดข้อมูล...</td></tr>';
+
+      try {
+        const url = `${BASE_URL}${TABLE_NAME}?select=*&order=id.asc`;
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'apikey': API_KEY,
+            'Authorization': `Bearer ${API_KEY}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`HTTP ${response.status}: ${errorText}`);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data) || data.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="5" class="status-message">ไม่มีข้อมูลในระบบ</td></tr>';
+          return;
+        }
+
+        tableBody.innerHTML = data.map(row => {
+          const statusRaw = row.status ? String(row.status).toLowerCase() : '';
+          return `
+            <tr>
+              <td>${escapeHtml(row.id)}</td>
+              <td>${escapeHtml(row.item)}</td>
+              <td>${escapeHtml(row.borrower)}</td>
+              <td><span class="badge ${escapeHtml(statusRaw)}">${escapeHtml(row.status)}</span></td>
+              <td>${formatDate(row.created_at)}</td>
+            </tr>
+          `;
+        }).join('');
+
+      } catch (err) {
+        tableBody.innerHTML = '<tr><td colspan="5" class="status-message">ไม่สามารถโหลดข้อมูลได้</td></tr>';
+        showError('ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาตรวจสอบ URL, API Key หรือสิทธิ์ RLS ใน Supabase', err.message);
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    // สั่งให้ดึงข้อมูลทันทีที่เปิดหน้าเว็บ
+    fetchBorrowData();
+  </script>
+</body>
+</html>
