@@ -6,25 +6,43 @@
 <title>ระบบยืม-คืนอุปกรณ์ (Borrow)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f1f5f9;color:#1e293b;padding:16px;line-height:1.5}
-.container{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-.card{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:20px;border:1px solid #e2e8f0}
-.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e2e8f0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f1f5f9;color:#1e293b;padding:16px;line-height:1.5;overflow-x:hidden}
+.container{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px;width:100%}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:20px;border:1px solid #e2e8f0;width:100%}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;gap:8px;flex-wrap:wrap}
 h1,h2{font-size:1.2rem;color:#0f172a}
-.btn-refresh{background:#2563eb;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-size:.9rem;font-weight:500;cursor:pointer}
+.btn-refresh{background:#2563eb;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-size:.9rem;font-weight:500;cursor:pointer;min-height:44px}
+/* แท็บเมนู */
+.tabs{display:flex;gap:8px;border-bottom:2px solid #e2e8f0;margin-bottom:16px;padding-bottom:8px}
+.tab-btn{background:#f8fafc;color:#475569;border:1px solid #cbd5e1;padding:10px 18px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px;flex:1;max-width:220px}
+.tab-btn.active{background:#0d9488;color:#fff;border-color:#0d9488}
+.tab-content{display:none}
+.tab-content.active{display:block}
+/* ฟอร์มและช่องค้นหา */
 .form-grid{display:flex;flex-direction:column;gap:12px}
+.search-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .form-group{display:flex;flex-direction:column}
 .form-group label{font-size:.9rem;font-weight:600;color:#334155;margin-bottom:4px}
-.form-group input{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:.95rem;width:100%}
+.form-group input,.form-group select{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:.95rem;width:100%;min-height:44px;background:#fff}
 .form-group input.input-error{border-color:#dc2626;background:#fef2f2}
 .field-error{color:#dc2626;font-size:.85rem;margin-top:4px;display:none}
 .field-error.show{display:block}
-.btn-submit{background:#0d9488;color:#fff;border:none;padding:11px 20px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;align-self:flex-start;min-width:140px}
+.form-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn-submit{background:#0d9488;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;min-width:140px;min-height:44px}
 .btn-submit:disabled{background:#94a3b8}
+.btn-cancel{background:#64748b;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;display:none;min-height:44px}
+.btn-cancel.show{display:inline-block}
+.btn-clear{background:#e2e8f0;color:#334155;border:none;padding:10px 18px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px}
+/* กล่องแสดง Query และจำนวนที่พบ */
+.query-box{margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;font-size:.82rem;color:#334155;word-break:break-all;font-family:monospace}
+.result-count{font-size:.9rem;font-weight:600;color:#0f172a;background:#e0f2fe;padding:4px 10px;border-radius:6px}
+mark{background:#fde047;color:#0f172a;padding:0 2px;border-radius:2px}
+/* กล่อง Error และสถานะ */
 .error-panel{display:none;background:#fef2f2;border:1px solid #f87171;border-left:5px solid #dc2626;color:#991b1b;padding:12px 16px;border-radius:8px;font-size:.9rem;word-break:break-word}
 .error-panel.show{display:block}
 .status-text{text-align:center;padding:24px;color:#64748b}
-.table-wrapper{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* ตารางบนจอใหญ่ */
+.table-wrapper{width:100%}
 table{width:100%;border-collapse:collapse;text-align:left;font-size:.92rem}
 th,td{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
 th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
@@ -33,12 +51,28 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
 .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.82rem;font-weight:600;white-space:nowrap}
 .badge-borrowed{background:#fef3c7;color:#b45309}
 .badge-returned{background:#dcfce7;color:#15803d}
-.actions{display:flex;gap:6px;white-space:nowrap}
-.btn-act{border:none;padding:6px 10px;border-radius:6px;font-size:.82rem;font-weight:600;cursor:pointer;color:#fff}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn-act{border:none;padding:8px 12px;border-radius:6px;font-size:.85rem;font-weight:600;cursor:pointer;color:#fff;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.btn-edit{background:#3b82f6}
 .btn-return{background:#f59e0b}
 .btn-return:disabled{background:#cbd5e1;cursor:default}
 .btn-del{background:#ef4444}
-@media(max-width:820px){.card{padding:16px}th,td{padding:8px 10px;font-size:.88rem}.btn-submit{width:100%}}
+/* การ์ดสำหรับจอแคบกว่า 700px (Split View / iPad แนวตั้ง / มือถือ) */
+.cards-list{display:none;flex-direction:column;gap:12px;width:100%}
+.item-card{border:1px solid #cbd5e1;border-radius:10px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;width:100%}
+.item-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.item-card-title{font-size:1.05rem;font-weight:700;color:#0f172a;word-break:break-word}
+.item-card-meta{font-size:.9rem;color:#475569;display:flex;flex-direction:column;gap:2px}
+.item-card-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid #e2e8f0}
+.item-card-actions .btn-act{width:100%;min-height:44px;font-size:.9rem}
+@media(max-width:699px){
+  body{padding:10px}
+  .card{padding:14px}
+  .table-wrapper{display:none!important}
+  .cards-list.active{display:flex}
+  .btn-submit,.btn-cancel,.btn-clear{width:100%}
+  .tab-btn{max-width:none}
+}
 </style>
 </head>
 <body>
@@ -46,28 +80,79 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
   <div id="errorPanel" class="error-panel" role="alert">
     <strong>เกิดข้อผิดพลาด:</strong> <span id="errorMessage"></span>
   </div>
+
+  <!-- กล่องควบคุมหลัก (มี 2 แท็บ) -->
   <div class="card">
-    <div class="card-header"><h1>เพิ่มรายการยืมอุปกรณ์</h1></div>
-    <form id="borrowForm" class="form-grid" onsubmit="handleAddBorrow(event)" novalidate>
-      <div class="form-group">
-        <label for="itemInput">ของที่ยืม (Item)</label>
-        <input type="text" id="itemInput" placeholder="เช่น ลูกฟุตบอล, ไม้แบดมินตัน">
-        <span id="itemError" class="field-error">กรุณาระบุชื่อของที่ยืม</span>
+    <div class="tabs">
+      <button type="button" id="tabBtnForm" class="tab-btn active" onclick="switchTab('form')">เพิ่ม / แก้ไขรายการ</button>
+      <button type="button" id="tabBtnSearch" class="tab-btn" onclick="switchTab('search')">ค้นหารายการ</button>
+    </div>
+
+    <!-- แท็บที่ 1: ฟอร์มเพิ่ม/แก้ไข -->
+    <div id="tabForm" class="tab-content active">
+      <div class="card-header"><h1 id="formTitle">เพิ่มรายการยืมอุปกรณ์</h1></div>
+      <form id="borrowForm" class="form-grid" onsubmit="handleFormSubmit(event)" novalidate>
+        <div class="form-group">
+          <label for="itemInput">ของที่ยืม (Item)</label>
+          <input type="text" id="itemInput" placeholder="เช่น ลูกฟุตบอล, ไม้แบดมินตัน">
+          <span id="itemError" class="field-error">กรุณาระบุชื่อของที่ยืม</span>
+        </div>
+        <div class="form-group">
+          <label for="borrowerInput">ผู้ยืม (Borrower)</label>
+          <input type="text" id="borrowerInput" placeholder="ระบุชื่อ-นามสกุลผู้ยืม">
+          <span id="borrowerError" class="field-error">กรุณาระบุชื่อผู้ยืม</span>
+        </div>
+        <div class="form-buttons">
+          <button type="submit" id="submitBtn" class="btn-submit">บันทึกข้อมูล</button>
+          <button type="button" id="cancelBtn" class="btn-cancel" onclick="cancelEdit()">ยกเลิกแก้ไข</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- แท็บที่ 2: ค้นหารายการ -->
+    <div id="tabSearch" class="tab-content">
+      <div class="card-header"><h2>ค้นหารายการยืม-คืน</h2></div>
+      <div class="search-grid">
+        <div class="form-group">
+          <label for="searchKeyword">ของที่ยืม / ผู้ยืม (Item / Borrower)</label>
+          <input type="text" id="searchKeyword" placeholder="พิมพ์ชื่ออุปกรณ์หรือผู้ยืม..." oninput="triggerSearchDebounce()">
+        </div>
+        <div class="form-group">
+          <label for="searchStatus">สถานะ (Status)</label>
+          <select id="searchStatus" onchange="triggerSearchDebounce()">
+            <option value="">-- ทุกสถานะ --</option>
+            <option value="ยืมอยู่">ยืมอยู่</option>
+            <option value="คืนแล้ว">คืนแล้ว</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="searchDateFrom">วันที่ยืมตั้งแต่</label>
+          <input type="date" id="searchDateFrom" onchange="triggerSearchDebounce()">
+        </div>
+        <div class="form-group">
+          <label for="searchDateTo">ถึงวันที่</label>
+          <input type="date" id="searchDateTo" onchange="triggerSearchDebounce()">
+        </div>
       </div>
-      <div class="form-group">
-        <label for="borrowerInput">ผู้ยืม (Borrower)</label>
-        <input type="text" id="borrowerInput" placeholder="ระบุชื่อ-นามสกุลผู้ยืม">
-        <span id="borrowerError" class="field-error">กรุณาระบุชื่อผู้ยืม</span>
+      <div class="form-buttons" style="margin-top:12px">
+        <button type="button" class="btn-clear" onclick="resetSearch()">ล้างตัวกรอง</button>
       </div>
-      <button type="submit" id="submitBtn" class="btn-submit">บันทึกข้อมูล</button>
-    </form>
+      <div class="query-box" id="queryDisplay">คำสั่งที่ส่ง: -</div>
+    </div>
   </div>
+
+  <!-- กล่องแสดงผลรายการ -->
   <div class="card">
     <div class="card-header">
-      <h2>รายการยืม-คืนทั้งหมด</h2>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2>รายการยืม-คืน</h2>
+        <span id="resultCount" class="result-count">พบ 0 รายการ</span>
+      </div>
       <button type="button" class="btn-refresh" onclick="loadBorrowData()">รีเฟรช</button>
     </div>
     <div id="statusMessage" class="status-text">กำลังโหลดข้อมูล...</div>
+    
+    <!-- ตารางสำหรับจอ >= 700px -->
     <div id="tableContainer" class="table-wrapper" style="display:none">
       <table>
         <thead>
@@ -83,125 +168,22 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
         <tbody id="tableBody"></tbody>
       </table>
     </div>
+
+    <!-- การ์ดสำหรับจอ < 700px -->
+    <div id="cardsContainer" class="cards-list"></div>
   </div>
 </div>
+
 <script>
 const URL_BASE = ["https://", "zlaonvtleywzwabwmxmm", ".supabase.co/rest/v1/"].join("");
 const API_KEY = "sb_publishable_ipGnV-GFoc5AkloDTPQ0Mw_aI9Nn8bs";
 const TBL = "borrow";
 const HEADERS = { "apikey": API_KEY, "Authorization": "Bearer " + API_KEY, "Content-Type": "application/json" };
 
+let editingId = null;
+let allRows = [];
+let searchTimer = null;
+
 const errPanel = document.getElementById("errorPanel");
 const errMsg = document.getElementById("errorMessage");
 const statusMsg = document.getElementById("statusMessage");
-const tblBox = document.getElementById("tableContainer");
-const tblBody = document.getElementById("tableBody");
-const itemIn = document.getElementById("itemInput");
-const borIn = document.getElementById("borrowerInput");
-const itemErr = document.getElementById("itemError");
-const borErr = document.getElementById("borrowerError");
-const subBtn = document.getElementById("submitBtn");
-
-function showError(m) { errMsg.textContent = m; errPanel.classList.add("show"); }
-function hideError() { errPanel.classList.remove("show"); errMsg.textContent = ""; }
-function fmtDate(d) {
-  if (!d) return "-";
-  const dt = new Date(d);
-  return isNaN(dt.getTime()) ? d : dt.toLocaleString("th-TH", {day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"});
-}
-
-itemIn.addEventListener("input", () => { if (itemIn.value.trim()) { itemIn.classList.remove("input-error"); itemErr.classList.remove("show"); } });
-borIn.addEventListener("input", () => { if (borIn.value.trim()) { borIn.classList.remove("input-error"); borErr.classList.remove("show"); } });
-
-async function handleAddBorrow(e) {
-  e.preventDefault();
-  const iv = itemIn.value.trim();
-  const bv = borIn.value.trim();
-  let ok = true;
-  if (!iv) { itemIn.classList.add("input-error"); itemErr.classList.add("show"); ok = false; }
-  else { itemIn.classList.remove("input-error"); itemErr.classList.remove("show"); }
-  if (!bv) { borIn.classList.add("input-error"); borErr.classList.add("show"); ok = false; }
-  else { borIn.classList.remove("input-error"); borErr.classList.remove("show"); }
-  if (!ok) return;
-
-  hideError();
-  subBtn.disabled = true;
-  subBtn.textContent = "กำลังบันทึก...";
-  try {
-    const res = await fetch(URL_BASE + TBL, {
-      method: "POST",
-      headers: { ...HEADERS, "Prefer": "return=minimal" },
-      body: JSON.stringify({ item: iv, borrower: bv, status: "ยืมอยู่" })
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
-    itemIn.value = "";
-    borIn.value = "";
-    await loadBorrowData();
-  } catch (err) {
-    showError("เพิ่มข้อมูลไม่สำเร็จ: " + err.message + " [" + URL_BASE + "]");
-  } finally {
-    subBtn.disabled = false;
-    subBtn.textContent = "บันทึกข้อมูล";
-  }
-}
-
-async function markReturned(id) {
-  hideError();
-  try {
-    const res = await fetch(URL_BASE + TBL + "?id=eq." + id, {
-      method: "PATCH",
-      headers: { ...HEADERS, "Prefer": "return=minimal" },
-      body: JSON.stringify({ status: "คืนแล้ว" })
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
-    await loadBorrowData();
-  } catch (err) {
-    showError("อัปเดตสถานะไม่สำเร็จ: " + err.message);
-  }
-}
-
-async function deleteRow(id) {
-  if (!confirm("ต้องการลบรายการ ID " + id + " ใช่หรือไม่?")) return;
-  hideError();
-  try {
-    const res = await fetch(URL_BASE + TBL + "?id=eq." + id, { method: "DELETE", headers: HEADERS });
-    if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
-    await loadBorrowData();
-  } catch (err) {
-    showError("ลบข้อมูลไม่สำเร็จ: " + err.message);
-  }
-}
-
-async function loadBorrowData() {
-  hideError();
-  statusMsg.textContent = "กำลังโหลดข้อมูล...";
-  statusMsg.style.display = "block";
-  tblBox.style.display = "none";
-  tblBody.innerHTML = "";
-  try {
-    const res = await fetch(URL_BASE + TBL + "?select=id,item,borrower,status,created_at&order=id.desc", { headers: HEADERS });
-    if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
-    const data = await res.json();
-    if (!Array.isArray(data) || data.length === 0) {
-      statusMsg.textContent = "ยังไม่มีข้อมูลในตาราง borrow";
-      return;
-    }
-    data.forEach(r => {
-      const tr = document.createElement("tr");
-      const isReturned = (r.status || "").includes("คืน");
-      const badgeClass = isReturned ? "badge-returned" : "badge-borrowed";
-      tr.innerHTML = `<td class="col-id">${r.id ?? "-"}</td><td>${r.item ?? "-"}</td><td>${r.borrower ?? "-"}</td><td><span class="badge ${badgeClass}">${r.status ?? "-"}</span></td><td class="col-date">${fmtDate(r.created_at)}</td><td><div class="actions"><button type="button" class="btn-act btn-return" ${isReturned ? "disabled" : ""} onclick="markReturned(${r.id})">คืนแล้ว</button><button type="button" class="btn-act btn-del" onclick="deleteRow(${r.id})">ลบ</button></div></td>`;
-      tblBody.appendChild(tr);
-    });
-    statusMsg.style.display = "none";
-    tblBox.style.display = "block";
-  } catch (err) {
-    statusMsg.style.display = "none";
-    showError(err.message + " [" + URL_BASE + "]");
-  }
-}
-
-loadBorrowData();
-</script>
-</body>
-</html>
