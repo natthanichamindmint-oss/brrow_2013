@@ -3,73 +3,104 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบยืม-คืนอุปกรณ์ (Borrow)</title>
+<title>ยืมอุปกรณ์กีฬา (Borrow)</title>
 <style>
+:root{
+  --bg-page:#ffffff;
+  --bg-card:#ffffff;
+  --bg-soft:#f0f9ff;
+  --navy-header:#0c4a6e;
+  --navy-dark:#082f49;
+  --blue-primary:#0284c7;
+  --blue-primary-hover:#0369a1;
+  --blue-pastel:#bae6fd;
+  --blue-pastel-text:#0c4a6e;
+  --border-color:#cbd5e1;
+  --text-main:#0f172a;
+  --text-muted:#475569;
+  --danger:#dc2626;
+  --warning:#f59e0b;
+  --edit-blue:#2563eb;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f1f5f9;color:#1e293b;padding:16px;line-height:1.5;overflow-x:hidden}
-.container{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px;width:100%}
-.card{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:20px;border:1px solid #e2e8f0;width:100%}
-.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;gap:8px;flex-wrap:wrap}
-h1,h2{font-size:1.2rem;color:#0f172a}
-.btn-refresh{background:#2563eb;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-size:.9rem;font-weight:500;cursor:pointer;min-height:44px}
-.tabs{display:flex;gap:8px;border-bottom:2px solid #e2e8f0;margin-bottom:16px;padding-bottom:8px}
-.tab-btn{background:#f8fafc;color:#475569;border:1px solid #cbd5e1;padding:10px 18px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px;flex:1;max-width:220px}
-.tab-btn.active{background:#0d9488;color:#fff;border-color:#0d9488}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg-page);color:var(--text-main);padding:0 0 24px 0;line-height:1.5;overflow-x:hidden}
+.app-header{background:var(--navy-header);color:#ffffff;padding:14px 16px;margin-bottom:16px;box-shadow:0 2px 6px rgba(12,74,110,.2)}
+.header-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.app-logo{max-height:64px;width:auto;object-fit:contain;border-radius:8px;background:#ffffff;padding:4px}
+.app-title{font-size:1.45rem;font-weight:700;color:#ffffff;letter-spacing:.3px}
+.container{max-width:900px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:16px;width:100%}
+.card{background:var(--bg-card);border-radius:12px;box-shadow:0 2px 10px rgba(2,132,199,.08);padding:20px;border:1px solid var(--border-color);width:100%}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-color);gap:8px;flex-wrap:wrap}
+h1,h2{font-size:1.2rem;color:var(--navy-header)}
+.btn-refresh,.btn-clear,.btn-cancel{background:var(--blue-pastel);color:var(--blue-pastel-text);border:1px solid #7dd3fc;padding:10px 16px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px}
+.btn-refresh:hover,.btn-clear:hover,.btn-cancel:hover{background:#7dd3fc}
+.btn-cancel{display:none}
+.btn-cancel.show{display:inline-block}
+.tabs{display:flex;gap:8px;border-bottom:2px solid var(--border-color);margin-bottom:16px;padding-bottom:10px}
+.tab-btn{background:var(--blue-pastel);color:var(--blue-pastel-text);border:1px solid #7dd3fc;padding:10px 18px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px;flex:1;max-width:220px}
+.tab-btn.active{background:var(--blue-primary);color:#ffffff;border-color:var(--blue-primary)}
 .tab-content{display:none}
 .tab-content.active{display:block}
 .form-grid{display:flex;flex-direction:column;gap:12px}
 .search-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .form-group{display:flex;flex-direction:column}
-.form-group label{font-size:.9rem;font-weight:600;color:#334155;margin-bottom:4px}
-.form-group input,.form-group select{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:.95rem;width:100%;min-height:44px;background:#fff}
-.form-group input.input-error{border-color:#dc2626;background:#fef2f2}
-.field-error{color:#dc2626;font-size:.85rem;margin-top:4px;display:none}
+.form-group label{font-size:.9rem;font-weight:600;color:var(--navy-header);margin-bottom:4px}
+.form-group input,.form-group select{padding:10px 12px;border:1px solid var(--border-color);border-radius:8px;font-size:.95rem;width:100%;min-height:44px;background:#ffffff;color:var(--text-main)}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--blue-primary)}
+.form-group input.input-error{border-color:var(--danger);background:#fef2f2}
+.field-error{color:var(--danger);font-size:.85rem;margin-top:4px;display:none}
 .field-error.show{display:block}
 .form-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.btn-submit{background:#0d9488;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;min-width:140px;min-height:44px}
+.btn-submit{background:var(--blue-primary);color:#ffffff;border:none;padding:10px 20px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;min-width:140px;min-height:44px}
+.btn-submit:hover{background:var(--blue-primary-hover)}
 .btn-submit:disabled{background:#94a3b8}
-.btn-cancel{background:#64748b;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;display:none;min-height:44px}
-.btn-cancel.show{display:inline-block}
-.btn-clear{background:#e2e8f0;color:#334155;border:none;padding:10px 18px;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px}
-.query-box{margin-top:12px;background:#0f172a;color:#38bdf8;border-radius:8px;padding:10px 12px;font-size:.82rem;word-break:break-all;font-family:monospace}
-.result-count{font-size:.9rem;font-weight:600;color:#0f172a;background:#e0f2fe;padding:4px 10px;border-radius:6px}
+.query-box{margin-top:12px;background:var(--navy-dark);color:#e0f2fe;border-radius:8px;padding:10px 12px;font-size:.82rem;word-break:break-all;font-family:monospace}
+.result-count{font-size:.9rem;font-weight:600;color:var(--blue-pastel-text);background:var(--blue-pastel);padding:4px 10px;border-radius:6px}
 mark{background:#fde047;color:#0f172a;padding:0 2px;border-radius:2px}
-.error-panel{display:none;background:#fef2f2;border:1px solid #f87171;border-left:5px solid #dc2626;color:#991b1b;padding:12px 16px;border-radius:8px;font-size:.9rem;word-break:break-word}
+.error-panel{display:none;background:#fef2f2;border:1px solid #f87171;border-left:5px solid var(--danger);color:#991b1b;padding:12px 16px;border-radius:8px;font-size:.9rem;word-break:break-word}
 .error-panel.show{display:block}
-.status-text{text-align:center;padding:24px;color:#64748b}
+.status-text{text-align:center;padding:24px;color:var(--text-muted)}
 .table-wrapper{width:100%}
 table{width:100%;border-collapse:collapse;text-align:left;font-size:.92rem}
-th,td{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
-th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
-.col-id{width:50px;color:#64748b}
-.col-date{white-space:nowrap;color:#64748b;font-size:.85rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border-color);vertical-align:middle}
+th{background:var(--bg-soft);font-weight:600;color:var(--navy-header);white-space:nowrap}
+.col-id{width:50px;color:var(--text-muted)}
+.col-date{white-space:nowrap;color:var(--text-muted);font-size:.85rem}
 .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.82rem;font-weight:600;white-space:nowrap}
-.badge-borrowed{background:#fef3c7;color:#b45309}
-.badge-returned{background:#dcfce7;color:#15803d}
+.badge-borrowed{background:#fef3c7;color:#92400e}
+.badge-returned{background:#dcfce7;color:#166534}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
-.btn-act{border:none;padding:8px 12px;border-radius:6px;font-size:.85rem;font-weight:600;cursor:pointer;color:#fff;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
-.btn-edit{background:#3b82f6}
-.btn-return{background:#f59e0b}
-.btn-return:disabled{background:#cbd5e1;cursor:default}
-.btn-del{background:#ef4444}
+.btn-act{border:none;padding:8px 12px;border-radius:6px;font-size:.85rem;font-weight:600;cursor:pointer;color:#ffffff;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.btn-edit{background:var(--edit-blue)}
+.btn-return{background:var(--warning);color:#0f172a}
+.btn-return:disabled{background:#cbd5e1;color:#64748b;cursor:default}
+.btn-del{background:var(--danger)}
 .cards-list{display:none;flex-direction:column;gap:12px;width:100%}
-.item-card{border:1px solid #cbd5e1;border-radius:10px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;width:100%}
+.item-card{border:1px solid var(--border-color);border-radius:10px;padding:14px;background:var(--bg-soft);display:flex;flex-direction:column;gap:8px;width:100%}
 .item-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.item-card-title{font-size:1.05rem;font-weight:700;color:#0f172a;word-break:break-word}
-.item-card-meta{font-size:.9rem;color:#475569;display:flex;flex-direction:column;gap:2px}
-.item-card-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid #e2e8f0}
+.item-card-title{font-size:1.05rem;font-weight:700;color:var(--navy-header);word-break:break-word}
+.item-card-meta{font-size:.9rem;color:var(--text-muted);display:flex;flex-direction:column;gap:2px}
+.item-card-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid var(--border-color)}
 .item-card-actions .btn-act{width:100%;min-height:44px;font-size:.9rem}
 @media(max-width:699px){
-  body{padding:10px}
+  .container{padding:0 10px}
   .card{padding:14px}
   .table-wrapper{display:none!important}
   .cards-list.active{display:flex}
   .btn-submit,.btn-cancel,.btn-clear{width:100%}
   .tab-btn{max-width:none}
+  .app-title{font-size:1.25rem}
 }
 </style>
 </head>
 <body>
+<header class="app-header">
+  <div class="header-inner">
+    <img src="logo.png" alt="โลโก้ยืมอุปกรณ์กีฬา" class="app-logo" onerror="this.style.display='none'">
+    <div class="app-title">ยืมอุปกรณ์กีฬา</div>
+  </div>
+</header>
+
 <div class="container">
   <div id="errorPanel" class="error-panel" role="alert">
     <strong>เกิดข้อผิดพลาด:</strong> <span id="errorMessage"></span>
@@ -81,384 +112,3 @@ th{background:#f8fafc;font-weight:600;color:#475569;white-space:nowrap}
     </div>
     <div id="tabForm" class="tab-content active">
       <div class="card-header"><h1 id="formTitle">เพิ่มรายการยืมอุปกรณ์</h1></div>
-      <form id="borrowForm" class="form-grid" onsubmit="handleFormSubmit(event)" novalidate>
-        <div class="form-group">
-          <label for="itemInput">ของที่ยืม (Item)</label>
-          <input type="text" id="itemInput" placeholder="เช่น ลูกฟุตบอล, ไม้แบดมินตัน">
-          <span id="itemError" class="field-error">กรุณาระบุชื่อของที่ยืม</span>
-        </div>
-        <div class="form-group">
-          <label for="borrowerInput">ผู้ยืม (Borrower)</label>
-          <input type="text" id="borrowerInput" placeholder="ระบุชื่อ-นามสกุลผู้ยืม">
-          <span id="borrowerError" class="field-error">กรุณาระบุชื่อผู้ยืม</span>
-        </div>
-        <div class="form-buttons">
-          <button type="submit" id="submitBtn" class="btn-submit">บันทึกข้อมูล</button>
-          <button type="button" id="cancelBtn" class="btn-cancel" onclick="cancelEdit()">ยกเลิกแก้ไข</button>
-        </div>
-      </form>
-    </div>
-    <div id="tabSearch" class="tab-content">
-      <div class="card-header"><h2>ค้นหารายการยืม-คืน</h2></div>
-      <div class="search-grid">
-        <div class="form-group">
-          <label for="searchKeyword">ของที่ยืม / ผู้ยืม</label>
-          <input type="text" id="searchKeyword" placeholder="พิมพ์ชื่ออุปกรณ์หรือผู้ยืม..." oninput="triggerSearchDebounce()">
-        </div>
-        <div class="form-group">
-          <label for="searchStatus">สถานะ</label>
-          <select id="searchStatus" onchange="triggerSearchDebounce()">
-            <option value="">-- ทุกสถานะ --</option>
-            <option value="ยืมอยู่">ยืมอยู่</option>
-            <option value="คืนแล้ว">คืนแล้ว</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="searchDateFrom">วันที่ยืมตั้งแต่</label>
-          <input type="date" id="searchDateFrom" onchange="triggerSearchDebounce()">
-        </div>
-        <div class="form-group">
-          <label for="searchDateTo">ถึงวันที่</label>
-          <input type="date" id="searchDateTo" onchange="triggerSearchDebounce()">
-        </div>
-      </div>
-      <div class="form-buttons">
-        <button type="button" class="btn-clear" onclick="resetSearch()">ล้างตัวกรอง</button>
-      </div>
-      <div class="query-box" id="queryDisplay">คำสั่งที่ส่ง: GET /rest/v1/borrow?select=id,item,borrower,status,created_at&order=id.desc</div>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-header">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <h2>รายการยืม-คืน</h2>
-        <span id="resultCount" class="result-count">พบ 0 รายการ</span>
-      </div>
-      <button type="button" class="btn-refresh" onclick="loadBorrowData()">รีเฟรช</button>
-    </div>
-    <div id="statusMessage" class="status-text">กำลังโหลดข้อมูล...</div>
-    <div id="tableContainer" class="table-wrapper" style="display:none">
-      <table>
-        <thead>
-          <tr>
-            <th class="col-id">ID</th>
-            <th>รายการ</th>
-            <th>ผู้ยืม</th>
-            <th>สถานะ</th>
-            <th>วันที่ยืม</th>
-            <th>จัดการ</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
-    </div>
-    <div id="cardsContainer" class="cards-list"></div>
-  </div>
-</div>
-<script>
-const P1 = "zlaonvtley";
-const P2 = "wzwabwmxmm";
-const URL_BASE = "https://" + P1 + P2 + ".supabase.co/rest/v1/";
-const API_KEY = "sb_publishable_ipGnV-GFoc5AkloDTPQ0Mw_aI9Nn8bs";
-const TBL = "borrow";
-const HEADERS = { "apikey": API_KEY, "Authorization": "Bearer " + API_KEY, "Content-Type": "application/json" };
-
-let editingId = null;
-let allRows = [];
-let searchTimer = null;
-
-const errPanel = document.getElementById("errorPanel");
-const errMsg = document.getElementById("errorMessage");
-const statusMsg = document.getElementById("statusMessage");
-const tblBox = document.getElementById("tableContainer");
-const tblBody = document.getElementById("tableBody");
-const cardsBox = document.getElementById("cardsContainer");
-const resultCount = document.getElementById("resultCount");
-const queryDisplay = document.getElementById("queryDisplay");
-const formTitle = document.getElementById("formTitle");
-const itemIn = document.getElementById("itemInput");const borIn = document.getElementById("borrowerInput");
-const itemErr = document.getElementById("itemError");
-const borErr = document.getElementById("borrowerError");
-const subBtn = document.getElementById("submitBtn");
-const cancelBtn = document.getElementById("cancelBtn");
-const searchKeyword = document.getElementById("searchKeyword");
-const searchStatus = document.getElementById("searchStatus");
-const searchDateFrom = document.getElementById("searchDateFrom");
-const searchDateTo = document.getElementById("searchDateTo");
-
-function showError(m) { errMsg.textContent = m; errPanel.classList.add("show"); }
-function hideError() { errPanel.classList.remove("show"); errMsg.textContent = ""; }
-function fmtDate(d) {
-  if (!d) return "-";
-  const dt = new Date(d);
-  return isNaN(dt.getTime()) ? d : dt.toLocaleString("th-TH", {day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"});
-}
-
-function appendHighlighted(parent, text, keyword) {
-  const raw = (text === null || text === undefined) ? "-" : String(text);
-  const kw = (keyword || "").trim();
-  if (!kw) {
-    parent.appendChild(document.createTextNode(raw));
-    return;
-  }
-  const lowerRaw = raw.toLowerCase();
-  const lowerKw = kw.toLowerCase();
-  let idx = 0;
-  let found = lowerRaw.indexOf(lowerKw, idx);
-  while (found !== -1) {
-    if (found > idx) {
-      parent.appendChild(document.createTextNode(raw.slice(idx, found)));
-    }
-    const mark = document.createElement("mark");
-    mark.textContent = raw.slice(found, found + kw.length);
-    parent.appendChild(mark);
-    idx = found + kw.length;
-    found = lowerRaw.indexOf(lowerKw, idx);
-  }
-  if (idx < raw.length) {
-    parent.appendChild(document.createTextNode(raw.slice(idx)));
-  }
-}
-
-function makeBtn(label, cls, fn) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "btn-act " + cls;
-  b.textContent = label;
-  b.onclick = fn;
-  return b;
-}
-
-function switchTab(tabName) {
-  document.getElementById("tabBtnForm").classList.toggle("active", tabName === "form");
-  document.getElementById("tabBtnSearch").classList.toggle("active", tabName === "search");
-  document.getElementById("tabForm").classList.toggle("active", tabName === "form");
-  document.getElementById("tabSearch").classList.toggle("active", tabName === "search");
-}
-
-function triggerSearchDebounce() {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(function() { loadBorrowData(); }, 300);
-}
-
-function resetSearch() {
-  searchKeyword.value = "";
-  searchStatus.value = "";
-  searchDateFrom.value = "";
-  searchDateTo.value = "";
-  loadBorrowData();
-}
-
-itemIn.addEventListener("input", function() { if (itemIn.value.trim()) { itemIn.classList.remove("input-error"); itemErr.classList.remove("show"); } });
-borIn.addEventListener("input", function() { if (borIn.value.trim()) { borIn.classList.remove("input-error"); borErr.classList.remove("show"); } });
-
-function startEdit(id) {
-  const row = allRows.find(function(r) { return r.id === id; });
-  if (!row) return;
-  switchTab("form");
-  editingId = id;
-  formTitle.textContent = "แก้ไขรายการ (ID: " + id + ")";
-  itemIn.value = row.item || "";
-  borIn.value = row.borrower || "";
-  itemIn.classList.remove("input-error");
-  itemErr.classList.remove("show");
-  borIn.classList.remove("input-error");
-  borErr.classList.remove("show");
-  subBtn.textContent = "บันทึกการแก้ไข";
-  cancelBtn.classList.add("show");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function cancelEdit() {
-  editingId = null;
-  formTitle.textContent = "เพิ่มรายการยืมอุปกรณ์";
-  itemIn.value = "";
-  borIn.value = "";
-  itemIn.classList.remove("input-error");
-  itemErr.classList.remove("show");
-  borIn.classList.remove("input-error");
-  borErr.classList.remove("show");
-  subBtn.textContent = "บันทึกข้อมูล";
-  cancelBtn.classList.remove("show");
-}
-
-async function handleFormSubmit(e) {
-  e.preventDefault();
-  const iv = itemIn.value.trim();
-  const bv = borIn.value.trim();
-  let ok = true;
-  if (!iv) { itemIn.classList.add("input-error"); itemErr.classList.add("show"); ok = false; }
-  else { itemIn.classList.remove("input-error"); itemErr.classList.remove("show"); }
-  if (!bv) { borIn.classList.add("input-error"); borErr.classList.add("show"); ok = false; }
-  else { borIn.classList.remove("input-error"); borErr.classList.remove("show"); }
-  if (!ok) return;
-
-  hideError();
-  subBtn.disabled = true;
-  subBtn.textContent = "กำลังบันทึก...";
-  try {
-    if (editingId !== null) {
-      const res = await fetch(URL_BASE + TBL + "?id=eq." + editingId, {
-        method: "PATCH",
-        headers: Object.assign({}, HEADERS, { "Prefer": "return=minimal" }),
-        body: JSON.stringify({ item: iv, borrower: bv })
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
-      cancelEdit();
-    } else {
-      const res = await fetch(URL_BASE + TBL, {
-        method: "POST",
-        headers: Object.assign({}, HEADERS, { "Prefer": "return=minimal" }),
-        body: JSON.stringify({ item: iv, borrower: bv, status: "ยืมอยู่" })
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
-      itemIn.value = "";
-      borIn.value = "";
-    }
-    await loadBorrowData();
-  } catch (err) {
-    showError("บันทึกข้อมูลไม่สำเร็จ: " + err.message);
-  } finally {
-    subBtn.disabled = false;
-    subBtn.textContent = editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล";
-  }
-}
-
-async function markReturned(id) {
-  hideError();
-  try {
-    const res = await fetch(URL_BASE + TBL + "?id=eq." + id, {
-      method: "PATCH",
-      headers: Object.assign({}, HEADERS, { "Prefer": "return=minimal" }),
-      body: JSON.stringify({ status: "คืนแล้ว" })
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
-    if (editingId === id) cancelEdit();
-    await loadBorrowData();
-  } catch (err) {
-    showError("อัปเดตสถานะไม่สำเร็จ: " + err.message);
-  }
-}
-
-async function deleteRow(id) {
-  if (!confirm("ต้องการลบรายการ ID " + id + " ใช่หรือไม่?")) return;
-  hideError();
-  try {
-    const res = await fetch(URL_BASE + TBL + "?id=eq." + id, { method: "DELETE", headers: HEADERS });
-    if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
-    if (editingId === id) cancelEdit();
-    await loadBorrowData();
-  } catch (err) {
-    showError("ลบข้อมูลไม่สำเร็จ: " + err.message);
-  }
-}
-
-async function loadBorrowData() {
-  hideError();
-  statusMsg.textContent = "กำลังโหลดข้อมูล...";
-  statusMsg.style.display = "block";
-  tblBox.style.display = "none";
-  cardsBox.classList.remove("active");
-  tblBody.innerHTML = "";
-  cardsBox.innerHTML = "";
-
-  const params = ["select=id,item,borrower,status,created_at", "order=id.desc"];
-  const kw = searchKeyword.value.trim();
-  const st = searchStatus.value;
-  const dFrom = searchDateFrom.value;
-  const dTo = searchDateTo.value;
-
-  if (kw) {
-    const encodedKw = encodeURIComponent("*" + kw + "*");
-    params.push("or=(item.ilike." + encodedKw + ",borrower.ilike." + encodedKw + ")");
-  }
-  if (st) {
-    params.push("status=eq." + encodeURIComponent(st));
-  }
-  if (dFrom) {
-    params.push("created_at=gte." + encodeURIComponent(dFrom + "T00:00:00+07:00"));
-  }
-  if (dTo) {
-    params.push("created_at=lte." + encodeURIComponent(dTo + "T23:59:59+07:00"));
-  }
-
-  const queryString = TBL + "?" + params.join("&");
-  queryDisplay.textContent = "คำสั่งที่ส่ง: GET /rest/v1/" + decodeURIComponent(queryString);
-
-  try {
-    const res = await fetch(URL_BASE + queryString, { headers: HEADERS });
-    if (!res.ok) throw new Error("HTTP " + res.status + " - " + await res.text());
-    const data = await res.json();
-    allRows = Array.isArray(data) ? data : [];
-    resultCount.textContent = "พบ " + allRows.length + " รายการ";
-
-    if (allRows.length === 0) {
-      statusMsg.textContent = (kw || st || dFrom || dTo) ? "ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา" : "ยังไม่มีข้อมูลในตาราง borrow";
-      return;
-    }
-
-    allRows.forEach(function(r) {
-      const isReturned = (r.status || "").includes("คืน");
-      const badgeClass = isReturned ? "badge-returned" : "badge-borrowed";
-      const dateStr = fmtDate(r.created_at);
-
-      const tr = document.createElement("tr");
-      const tdId = document.createElement("td"); tdId.className = "col-id"; tdId.textContent = r.id || "-";
-      const tdItem = document.createElement("td"); appendHighlighted(tdItem, r.item, kw);
-      const tdBor = document.createElement("td"); appendHighlighted(tdBor, r.borrower, kw);
-      const tdSt = document.createElement("td");
-      const spSt = document.createElement("span"); spSt.className = "badge " + badgeClass; spSt.textContent = r.status || "-";
-      tdSt.appendChild(spSt);
-      const tdDate = document.createElement("td"); tdDate.className = "col-date"; tdDate.textContent = dateStr;
-      const tdAct = document.createElement("td");
-      const actDiv = document.createElement("div"); actDiv.className = "actions";
-      const bRet = makeBtn("คืนแล้ว", "btn-return", function() { markReturned(r.id); });
-      if (isReturned) bRet.disabled = true;
-      actDiv.appendChild(makeBtn("แก้ไข", "btn-edit", function() { startEdit(r.id); }));
-      actDiv.appendChild(bRet);
-      actDiv.appendChild(makeBtn("ลบ", "btn-del", function() { deleteRow(r.id); }));
-      tdAct.appendChild(actDiv);
-      tr.append(tdId, tdItem, tdBor, tdSt, tdDate, tdAct);
-      tblBody.appendChild(tr);
-
-      const card = document.createElement("div"); card.className = "item-card";
-      const cTop = document.createElement("div"); cTop.className = "item-card-top";
-      const cTitle = document.createElement("div"); cTitle.className = "item-card-title";
-      cTitle.textContent = "#" + (r.id || "-") + " ";
-      appendHighlighted(cTitle, r.item, kw);
-      const cBadge = document.createElement("span"); cBadge.className = "badge " + badgeClass; cBadge.textContent = r.status || "-";
-      cTop.append(cTitle, cBadge);
-      const cMeta = document.createElement("div"); cMeta.className = "item-card-meta";
-      const mBor = document.createElement("div");
-      const bLbl = document.createElement("strong"); bLbl.textContent = "ผู้ยืม: ";
-      mBor.appendChild(bLbl);
-      appendHighlighted(mBor, r.borrower, kw);
-      const mDate = document.createElement("div");
-      const dLbl = document.createElement("strong"); dLbl.textContent = "วันที่ยืม: ";
-      mDate.append(dLbl, document.createTextNode(dateStr));
-      cMeta.append(mBor, mDate);
-
-      const cAct = document.createElement("div"); cAct.className = "item-card-actions";
-      const cbRet = makeBtn("คืนแล้ว", "btn-return", function() { markReturned(r.id); });
-      if (isReturned) cbRet.disabled = true;
-      cAct.appendChild(makeBtn("แก้ไข", "btn-edit", function() { startEdit(r.id); }));
-      cAct.appendChild(cbRet);
-      cAct.appendChild(makeBtn("ลบ", "btn-del", function() { deleteRow(r.id); }));
-
-      card.append(cTop, cMeta, cAct);
-      cardsBox.appendChild(card);
-    });
-
-    statusMsg.style.display = "none";
-    tblBox.style.display = "block";
-    cardsBox.classList.add("active");
-  } catch (err) {
-    statusMsg.style.display = "none";
-    showError(err.message);
-  }
-}
-
-loadBorrowData();
-</script>
-</body>
-</html>
